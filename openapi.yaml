@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: gold
+    description: Live gold price operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /gold/price:
+    get:
+      operationId: getGoldPrice
+      tags: [gold]
+      summary: Get the current gold price
+      description: Returns Kuwait gold prices by karat, using the Ministry of Commerce and Industry as the primary source.
+      responses:
+        "200":
+          description: Current gold price
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoldPrice"
+        "502":
+          description: Market data provider unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    GoldPrice:
+      type: object
+      properties:
+        usdPerOunce:
+          type: number
+        kwdPerOunce:
+          type: number
+        kwdPerGram24k:
+          type: number
+        kwdPerGramByKarat:
+          type: object
+          additionalProperties: false
+          properties:
+            "24":
+              type: number
+            "22":
+              type: number
+            "21":
+              type: number
+            "18":
+              type: number
+          required:
+            - "24"
+            - "22"
+            - "21"
+            - "18"
+        source:
+          type: string
+        sourceUrl:
+          type: string
+        isStale:
+          type: boolean
+        staleAgeSeconds:
+          type: number
+          minimum: 0
+        fetchedAt:
+          type: string
+          format: date-time
+      required:
+        - usdPerOunce
+        - kwdPerOunce
+        - kwdPerGram24k
+        - kwdPerGramByKarat
+        - source
+        - sourceUrl
+        - isStale
+        - staleAgeSeconds
+        - fetchedAt
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
